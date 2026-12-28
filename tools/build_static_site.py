@@ -7,6 +7,7 @@ images/<handle>.jpg into the repo root, plus .nojekyll.
 import os, shutil, html, json
 
 ROOT = '/home/scatiux/Projs/Wristify'
+API_BASE = 'https://5fd6525065e76cbb-87-106-179-44.serveousercontent.com/wristify/'
 THEME = ROOT + '/theme/wristify'
 IMGS = ROOT + '/products/img'
 
@@ -356,6 +357,7 @@ HTML = f'''<!doctype html>
 
 <script type="application/json" id="wf-config">{json.dumps(CONFIG, ensure_ascii=False)}</script>
 <script type="application/json" id="wf-products">{json.dumps(js_products, ensure_ascii=False)}</script>
+<script src="assets/api.js"></script>
 <script src="assets/wristify.js" defer></script>
 </body>
 </html>
@@ -365,7 +367,7 @@ os.makedirs(ROOT + '/assets', exist_ok=True)
 os.makedirs(ROOT + '/images', exist_ok=True)
 open(ROOT + '/index.html', 'w', encoding='utf-8').write(HTML)
 shutil.copy(THEME + '/assets/wristify.css', ROOT + '/assets/wristify.css')
-shutil.copy(THEME + '/assets/wristify.js', ROOT + '/assets/wristify.js')
+open(ROOT + '/assets/api.js', 'w').write('window.WF_API_BASE = ' + json.dumps(API_BASE) + ';\n')
 for p in PRODUCTS:
     src = f"{IMGS}/{p['handle']}.jpg"
     if not os.path.exists(src):
