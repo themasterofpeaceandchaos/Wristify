@@ -1,0 +1,6 @@
+# browser profile used while building the Shopify theme
+.chrome-profile/
+# scratch logs / debug screenshots
+logs/
+__pycache__/
+*.pyc

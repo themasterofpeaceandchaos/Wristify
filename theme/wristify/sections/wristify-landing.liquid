@@ -1,0 +1,451 @@
+{%- comment -%} Wristify landing: listing-first storefront + demo cart drawer — all texts editable in the theme editor {%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- assign fb = section.blocks -%}
+{{ 'wristify.css' | asset_url | stylesheet_tag }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+{%- style -%}
+  .wf {
+    --wf-bg: {{ s.color_bg | default: '#FAF6F0' }};
+    --wf-ink: {{ s.color_ink | default: '#1B1614' }};
+    --wf-accent: {{ s.color_accent | default: '#A4552A' }};
+  }
+{%- endstyle -%}
+
+{%- assign src = s.collection -%}
+{%- if src == blank -%}
+  {%- assign src = collections['all'] -%}
+{%- endif -%}
+{%- if src == blank -%}
+  {%- assign src = collections.first -%}
+{%- endif -%}
+{%- assign prods = src.products -%}
+
+{%- liquid
+  assign n_solo = 0
+  assign n_couples = 0
+  assign n_friends = 0
+  for p in prods
+    if p.tags contains 'couples'
+      assign n_couples = n_couples | plus: 1
+    elsif p.tags contains 'friends'
+      assign n_friends = n_friends | plus: 1
+    else
+      assign n_solo = n_solo | plus: 1
+    endif
+  endfor
+  assign n_all = prods.size
+  assign handles = 'onyx-anchor,carbon-weave,luna-chain,petal-pearl,duo-lock-pair,twin-thread-pair,crew-pack-3,squad-set-5' | split: ','
+-%}
+
+<div class="wf">
+  <header class="wf-header">
+    <div class="wf-header-in">
+      <a class="wf-brand" href="{{ routes.root_url }}" aria-label="{{ s.brand_text | escape }} home">
+        <svg viewBox="0 0 24 16" fill="currentColor" aria-hidden="true"><circle cx="4" cy="8" r="2.6"/><circle cx="12" cy="8" r="3"/><circle cx="20" cy="8" r="2.6"/></svg>
+        {{ s.brand_text }}
+      </a>
+
+      <nav class="wf-nav" aria-label="Categories">
+        <button type="button" class="wf-navbtn is-on" data-filter="all">{{ s.nav_all }}</button>
+        <button type="button" class="wf-navbtn" data-filter="solo">{{ s.nav_solo }}</button>
+        <button type="button" class="wf-navbtn" data-filter="couples">{{ s.nav_couples }}</button>
+        <button type="button" class="wf-navbtn" data-filter="friends">{{ s.nav_friends }}</button>
+        <button type="button" class="wf-navbtn" data-filter="gift">{{ s.nav_gift }}</button>
+      </nav>
+
+      <div class="wf-tools">
+        <span class="wf-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        </span>
+        <span class="wf-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.6-3.4 4.2-5 7.5-5s5.9 1.6 7.5 5"/></svg>
+        </span>
+        <button type="button" class="wf-cartbtn" aria-label="Open cart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7.5h12l1 12.5H5L6 7.5Z"/><path d="M9 7.5V5.5a3 3 0 0 1 6 0v2"/></svg>
+          <span class="wf-carttxt">{{ s.cart_label }}</span>
+          <span class="wf-count" aria-live="polite">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  {%- if s.show_offer -%}
+    <div class="wf-offer">{{ s.offer_text }}</div>
+  {%- endif -%}
+
+  <main class="wf-main" id="MainContent">
+    <section class="wf-intro">
+      <div>
+        <h1>{{ s.intro_heading }}</h1>
+        <p>{{ s.intro_sub }}</p>
+      </div>
+      <div class="wf-controls">
+        <div class="wf-sort">
+          <label class="wf-sr" for="wf-sort">Sort products</label>
+          <select id="wf-sort">
+            <option value="featured">{{ s.sort_label }}</option>
+            <option value="price-asc">Price: Low to high</option>
+            <option value="price-desc">Price: High to low</option>
+            <option value="new">Newest</option>
+          </select>
+        </div>
+        <button type="button" class="wf-chip" data-chip="under3k">{{ s.chip_under }}</button>
+        <button type="button" class="wf-chip" data-chip="instock">{{ s.chip_stock }}</button>
+      </div>
+    </section>
+
+    <div class="wf-tabs" role="tablist" aria-label="Filter by category">
+      <button type="button" class="wf-tab is-on" role="tab" data-filter="all">{{ s.tab_all }} <span>{{ n_all }}</span></button>
+      <button type="button" class="wf-tab" role="tab" data-filter="solo">{{ s.tab_solo }} <span>{{ n_solo }}</span></button>
+      <button type="button" class="wf-tab" role="tab" data-filter="couples">{{ s.tab_couples }} <span>{{ n_couples }}</span></button>
+      <button type="button" class="wf-tab" role="tab" data-filter="friends">{{ s.tab_friends }} <span>{{ n_friends }}</span></button>
+    </div>
+
+    <div class="wf-grid">
+      {%- assign seen = ',' -%}
+      {%- for h in handles -%}
+        {%- assign p = prods | where: 'handle', h | first -%}
+        {%- if p -%}
+          {%- render 'wf-card', p: p, idx: forloop.index, cta: s.card_cta -%}
+          {%- assign seen = seen | append: p.handle | append: ',' -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- for p in prods -%}
+        {%- assign needle = ',' | append: p.handle | append: ',' -%}
+        {%- unless seen contains needle -%}
+          {%- render 'wf-card', p: p, idx: handles.size | plus: forloop.index, cta: s.card_cta -%}
+        {%- endunless -%}
+      {%- endfor -%}
+    </div>
+
+    <div class="wf-empty">
+      <h2>{{ s.empty_title }}</h2>
+      <p>{{ s.empty_text }}</p>
+      <button type="button" class="wf-keep" data-filter="all">{{ s.empty_cta }}</button>
+    </div>
+
+    <button type="button" class="wf-load">{{ s.load_more }}</button>
+  </main>
+
+  <footer class="wf-footer">
+    <div class="wf-footer-in">
+      <div>
+        <a class="wf-brand" href="{{ routes.root_url }}">
+          <svg viewBox="0 0 24 16" fill="currentColor" aria-hidden="true"><circle cx="4" cy="8" r="2.6"/><circle cx="12" cy="8" r="3"/><circle cx="20" cy="8" r="2.6"/></svg>
+          {{ s.brand_text }}
+        </a>
+        <p>{{ s.footer_blurb }}</p>
+      </div>
+      {%- if section.blocks.size > 0 -%}
+        {%- for block in fb -%}
+          {%- if block.type == 'footer_menu' -%}
+            <div {{ block.shopify_attributes }}>
+              <h3>{{ block.settings.heading }}</h3>
+              <ul>
+                {%- assign lines = block.settings.links | newline_to_br | split: '<br />' -%}
+                {%- for line in lines -%}
+                  {%- assign parts = line | split: '|' -%}
+                  {%- assign lbl = parts[0] | strip -%}
+                  {%- if lbl != '' -%}
+                    {%- assign href = parts[1] | strip | default: '#' -%}
+                    <li><a href="{{ href }}">{{ lbl }}</a></li>
+                  {%- endif -%}
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- else -%}
+        <div>
+          <h3>Shop</h3>
+          <ul>
+            <li><a href="#solo" data-filter="solo">Solo</a></li>
+            <li><a href="#couples" data-filter="couples">Couples</a></li>
+            <li><a href="#friends" data-filter="friends">Friends</a></li>
+            <li><a href="#gift" data-filter="gift">Gifting</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Help</h3>
+          <ul>
+            <li><a href="#shipping">Shipping</a></li>
+            <li><a href="#returns">Returns</a></li>
+            <li><a href="#care">Care guide</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>About</h3>
+          <ul>
+            <li><a href="#story">Our story</a></li>
+            <li><a href="#sizing">Sizing</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+      {%- endif -%}
+    </div>
+    <div class="wf-copy">{{ s.footer_copyright }}</div>
+  </footer>
+
+  <div class="wf-bar" aria-hidden="true">
+    <b class="wf-barcount">{{ s.cart_label }} (0)</b>
+    <span class="wf-bartotal"><b>Rs 0</b>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="m12 5 7 7-7 7"/></svg>
+    </span>
+  </div>
+
+  <div class="wf-overlay" aria-hidden="true"></div>
+
+  <aside class="wf-drawer" role="dialog" aria-modal="true" aria-label="{{ s.cart_title | escape }}" aria-hidden="true">
+    <div class="wf-dhead">
+      <h2>{{ s.cart_title }}</h2>
+      <button type="button" class="wf-close" aria-label="Close cart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="wf-dbody">
+      <div class="wf-items"></div>
+
+      <div class="wf-progress">
+        <i><b style="width:0%"></b></i>
+        <div class="wf-ptext">Free shipping over Rs {{ s.free_shipping }}</div>
+      </div>
+
+      <div class="wf-promo" hidden>
+        {{ s.promo_code }} · −20%
+        <button type="button" data-act="promo-x" aria-label="Promo applied">×</button>
+      </div>
+
+      <h3 class="wf-label">{{ s.cart_shipping_title }}</h3>
+      <div class="wf-form">
+        <div class="wf-field">
+          <label for="wf-f-name">Full name</label>
+          <input id="wf-f-name" type="text" placeholder="Ayesha Khan" autocomplete="name">
+          <span class="wf-err">Required</span>
+        </div>
+        <div class="wf-field">
+          <label for="wf-f-phone">Phone</label>
+          <input id="wf-f-phone" type="tel" placeholder="+92 300 1234567" autocomplete="tel">
+          <span class="wf-err">Required</span>
+        </div>
+        <div class="wf-field">
+          <label for="wf-f-email">Email</label>
+          <input id="wf-f-email" type="email" placeholder="ayesha@example.com" autocomplete="email">
+          <span class="wf-err">Required</span>
+        </div>
+        <div class="wf-field">
+          <label for="wf-f-city">City</label>
+          <input id="wf-f-city" type="text" placeholder="Lahore" autocomplete="address-level2">
+          <span class="wf-err">Required</span>
+        </div>
+        <div class="wf-field full">
+          <label for="wf-f-addr">Address</label>
+          <input id="wf-f-addr" type="text" placeholder="House 12, Street 5, Gulberg" autocomplete="street-address">
+          <span class="wf-err">Required</span>
+        </div>
+        <div class="wf-field">
+          <label for="wf-f-postal">Postal code</label>
+          <input id="wf-f-postal" type="text" placeholder="54000" autocomplete="postal-code">
+        </div>
+        <div class="wf-field">
+          <label for="wf-f-country">Country</label>
+          <select id="wf-f-country">
+            <option>Pakistan</option>
+            <option>United Arab Emirates</option>
+            <option>United Kingdom</option>
+            <option>United States</option>
+          </select>
+        </div>
+      </div>
+
+      <h3 class="wf-label">{{ s.cart_payment_title }}</h3>
+      <div class="wf-pays">
+        <div class="wf-pay is-on">
+          <div class="wf-payhead" role="radio" aria-checked="true" tabindex="0">
+            <span class="wf-radio" aria-hidden="true"></span>
+            <b>Card</b>
+            <small>Visa · Mastercard</small>
+          </div>
+          <div class="wf-paybody">
+            <div class="wf-form">
+              <div class="wf-field full">
+                <label for="wf-p-num">Card number</label>
+                <input id="wf-p-num" inputmode="numeric" placeholder="4242 4242 4242 4242" autocomplete="cc-number">
+              </div>
+              <div class="wf-field full">
+                <label for="wf-p-name">Name on card</label>
+                <input id="wf-p-name" placeholder="AYESHA KHAN" autocomplete="cc-name">
+              </div>
+              <div class="wf-field">
+                <label for="wf-p-exp">Expiry</label>
+                <input id="wf-p-exp" placeholder="08/28" autocomplete="cc-exp">
+              </div>
+              <div class="wf-field">
+                <label for="wf-p-cvv">CVV</label>
+                <input id="wf-p-cvv" inputmode="numeric" placeholder="•••" autocomplete="cc-csc">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wf-pay">
+          <div class="wf-payhead" role="radio" aria-checked="false" tabindex="0">
+            <span class="wf-radio" aria-hidden="true"></span>
+            <b>Cash on delivery</b>
+            <small>Pay the rider when it arrives</small>
+          </div>
+        </div>
+
+        <div class="wf-pay">
+          <div class="wf-payhead" role="radio" aria-checked="false" tabindex="0">
+            <span class="wf-radio" aria-hidden="true"></span>
+            <b>Mobile wallet</b>
+            <small>JazzCash · EasyPaisa</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="wf-summary">
+        <div class="wf-srow"><span>Subtotal</span><span data-sum="sub">Rs 0</span></div>
+        <div class="wf-srow"><span>Shipping</span><span data-sum="ship">Free</span></div>
+        <div class="wf-srow is-off" data-sum="disc-row" hidden><span>Discount ({{ s.promo_code }})</span><span data-sum="disc">−Rs 0</span></div>
+        <div class="wf-srow is-total"><span>Total</span><span data-sum="total">Rs 0</span></div>
+      </div>
+    </div>
+
+    <div class="wf-dfoot">
+      <button type="button" class="wf-place">{{ s.cart_place }}</button>
+      <p class="wf-dnote">{{ s.cart_note }}</p>
+    </div>
+
+    <div class="wf-done">
+      <div class="wf-check" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+      </div>
+      <h2>{{ s.cart_order_title }}</h2>
+      <div class="wf-oid" id="wf-oid">{{ s.cart_order_id }}</div>
+      <p id="wf-oconf">{{ s.cart_order_note }}</p>
+      <button type="button" class="wf-keep">{{ s.cart_keep }}</button>
+    </div>
+  </aside>
+</div>
+
+<script type="application/json" id="wf-config">
+{
+  "freeShip": {{ s.free_shipping | times: 100 }},
+  "shipCost": {{ s.shipping_fee | times: 100 }},
+  "promo": {{ s.promo_code | json }},
+  "ctaAdded": {{ s.cta_added | json }},
+  "emptyTitle": {{ s.cart_empty_title | json }},
+  "emptyText": {{ s.cart_empty_text | json }},
+  "browse": {{ s.cart_browse | json }},
+  "loadEnd": {{ s.load_more_end | json }},
+  "orderPrefix": {{ s.cart_order_prefix | json }}
+}
+</script>
+
+<script type="application/json" id="wf-products">
+[
+{%- assign seen = ',' -%}
+{%- assign firstj = true -%}
+{%- for h in handles -%}
+  {%- assign p = prods | where: 'handle', h | first -%}
+  {%- if p -%}
+    {%- unless firstj -%},{%- endunless -%}
+    {%- render 'wf-prod-json', p: p -%}
+    {%- assign firstj = false -%}
+    {%- assign seen = seen | append: p.handle | append: ',' -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- for p in prods -%}
+  {%- assign needle = ',' | append: p.handle | append: ',' -%}
+  {%- unless seen contains needle -%}
+    {%- unless firstj -%},{%- endunless -%}
+    {%- render 'wf-prod-json', p: p -%}
+    {%- assign firstj = false -%}
+  {%- endunless -%}
+{%- endfor -%}
+]
+</script>
+
+<script src="{{ 'wristify.js' | asset_url }}" defer="defer"></script>
+
+{% schema %}
+{
+  "name": "Wristify landing",
+  "settings": [
+    { "type": "header", "content": "Brand" },
+    { "type": "text", "id": "brand_text", "label": "Brand name (header and footer)", "default": "Wristify" },
+    { "type": "header", "content": "Offer bar" },
+    { "type": "checkbox", "id": "show_offer", "label": "Show offer bar", "default": true },
+    { "type": "text", "id": "offer_text", "label": "Offer bar text", "default": "Buy 2, save 15% · Free shipping over Rs 5,000 · Gift wrap included on couples sets" },
+    { "type": "header", "content": "Intro" },
+    { "type": "text", "id": "intro_heading", "label": "Heading", "default": "Wristify" },
+    { "type": "text", "id": "intro_sub", "label": "Subheading", "default": "Bracelets for solo, couples and crews." },
+    { "type": "header", "content": "Filters" },
+    { "type": "text", "id": "sort_label", "label": "Sort default label", "default": "Sort: Featured" },
+    { "type": "text", "id": "chip_under", "label": "Price chip", "default": "Under Rs 3,000" },
+    { "type": "text", "id": "chip_stock", "label": "Stock chip", "default": "In stock" },
+    { "type": "text", "id": "tab_all", "label": "Tab: all", "default": "All" },
+    { "type": "text", "id": "tab_solo", "label": "Tab: solo", "default": "Solo" },
+    { "type": "text", "id": "tab_couples", "label": "Tab: couples", "default": "Couples" },
+    { "type": "text", "id": "tab_friends", "label": "Tab: friends", "default": "Friends" },
+    { "type": "header", "content": "Navigation" },
+    { "type": "text", "id": "nav_all", "label": "Nav: all", "default": "Shop All" },
+    { "type": "text", "id": "nav_solo", "label": "Nav: solo", "default": "Solo" },
+    { "type": "text", "id": "nav_couples", "label": "Nav: couples", "default": "Couples" },
+    { "type": "text", "id": "nav_friends", "label": "Nav: friends", "default": "Friends" },
+    { "type": "text", "id": "nav_gift", "label": "Nav: gifting", "default": "Gifting" },
+    { "type": "header", "content": "Products" },
+    { "type": "collection", "id": "collection", "label": "Collection to list (blank = all products)" },
+    { "type": "text", "id": "card_cta", "label": "Product card button", "default": "Add to cart" },
+    { "type": "text", "id": "load_more", "label": "Load more button", "default": "Load more" },
+    { "type": "text", "id": "load_more_end", "label": "After load more (use {count})", "default": "That's all {count} for now" },
+    { "type": "header", "content": "Empty filter state" },
+    { "type": "text", "id": "empty_title", "label": "Heading", "default": "Nothing on this wrist yet." },
+    { "type": "text", "id": "empty_text", "label": "Text", "default": "Try another category or clear the filters." },
+    { "type": "text", "id": "empty_cta", "label": "Button", "default": "Show all bracelets" },
+    { "type": "header", "content": "Footer" },
+    { "type": "text", "id": "footer_blurb", "label": "Footer blurb", "default": "Bracelets for solo, couples and crews. Made to be worn, gifted and shared." },
+    { "type": "text", "id": "footer_copyright", "label": "Copyright line", "default": "© 2026 Wristify. Demo storefront for a university project." },
+    { "type": "header", "content": "Cart drawer — texts" },
+    { "type": "text", "id": "cart_label", "label": "Cart button label", "default": "Cart" },
+    { "type": "text", "id": "cart_title", "label": "Drawer title", "default": "Your wrist stack" },
+    { "type": "text", "id": "cart_shipping_title", "label": "Shipping section label", "default": "Shipping details" },
+    { "type": "text", "id": "cart_payment_title", "label": "Payment section label", "default": "Payment" },
+    { "type": "text", "id": "cart_place", "label": "Place order button", "default": "Place order" },
+    { "type": "text", "id": "cart_note", "label": "Under the button", "default": "Secure checkout · demo only" },
+    { "type": "text", "id": "cart_empty_title", "label": "Empty cart heading", "default": "Your wrist stack is empty." },
+    { "type": "text", "id": "cart_empty_text", "label": "Empty cart text", "default": "Pick a bracelet or two to get started." },
+    { "type": "text", "id": "cart_browse", "label": "Empty cart button", "default": "Browse bracelets" },
+    { "type": "text", "id": "cta_added", "label": "Card button after adding", "default": "Added ✓" },
+    { "type": "text", "id": "cart_order_title", "label": "Confirmation heading", "default": "Order placed" },
+    { "type": "text", "id": "cart_order_id", "label": "Confirmation order id", "default": "Order WR-2026-0417" },
+    { "type": "text", "id": "cart_order_note", "label": "Confirmation text", "default": "A receipt is on its way to your email." },
+    { "type": "text", "id": "cart_keep", "label": "Confirmation button", "default": "Keep browsing" },
+    { "type": "header", "content": "Cart drawer — rules" },
+    { "type": "text", "id": "promo_code", "label": "Couples promo code", "default": "COUPLES20" },
+    { "type": "number", "id": "free_shipping", "label": "Free shipping over (Rs)", "default": 5000 },
+    { "type": "number", "id": "shipping_fee", "label": "Shipping fee below that (Rs)", "default": 250 },
+    { "type": "text", "id": "cart_order_prefix", "label": "Order id prefix", "default": "WR-2026-" },
+    { "type": "header", "content": "Colours" },
+    { "type": "color", "id": "color_bg", "label": "Page background", "default": "#FAF6F0" },
+    { "type": "color", "id": "color_ink", "label": "Ink / dark text", "default": "#1B1614" },
+    { "type": "color", "id": "color_accent", "label": "Accent", "default": "#A4552A" }
+  ],
+  "blocks": [
+    {
+      "type": "footer_menu",
+      "name": "Footer column",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Column heading", "default": "Links" },
+        { "type": "textarea", "id": "links", "label": "Links — one per line as: Label | /url", "default": "Home | /\nCatalog | /collections/all" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Wristify landing" }]
+}
+{% endschema %}

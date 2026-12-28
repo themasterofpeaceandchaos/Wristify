@@ -1,0 +1,54 @@
+{%- comment -%} Wristify product card. Params: p (product), idx (position in the designed order) {%- endcomment -%}
+{%- assign tg = p.tags -%}
+{%- assign cat = 'solo' -%}
+{%- if tg contains 'couples' -%}{%- assign cat = 'couples' -%}{%- elsif tg contains 'friends' -%}{%- assign cat = 'friends' -%}{%- endif -%}
+{%- assign catline = 'Solo' -%}
+{%- if cat == 'couples' -%}{%- assign catline = 'Couples' -%}{%- elsif cat == 'friends' -%}{%- assign catline = 'Friends' -%}{%- endif -%}
+{%- if tg contains 'boys' -%}{%- assign catline = catline | append: ' · Boys' -%}{%- elsif tg contains 'girls' -%}{%- assign catline = catline | append: ' · Girls' -%}{%- endif -%}
+
+{%- assign badge = '' -%}
+{%- assign bcls = 'wf-badge' -%}
+{%- if tg contains 'new' -%}
+  {%- assign badge = 'NEW' -%}{%- assign bcls = 'wf-badge is-sage' -%}
+{%- elsif tg contains 'pack3' -%}
+  {%- assign badge = 'PACK OF 3' -%}{%- assign bcls = 'wf-badge is-sage' -%}
+{%- elsif tg contains 'pack5' -%}
+  {%- assign badge = 'PACK OF 5' -%}{%- assign bcls = 'wf-badge is-sage' -%}
+{%- elsif p.compare_at_price > p.price -%}
+  {%- assign pct = p.compare_at_price | minus: p.price | times: 100.0 | divided_by: p.compare_at_price | round -%}
+  {%- assign badge = '−' | append: pct | append: '%' -%}
+{%- endif -%}
+
+{%- assign gift = '0' -%}
+{%- if cat == 'couples' or cat == 'friends' -%}{%- assign gift = '1' -%}{%- endif -%}
+{%- assign detail = p.description | strip_html | strip | split: '.' | first | append: '.' -%}
+
+<div class="wf-card" data-id="{{ p.id }}" data-cat="{{ cat }}" data-gift="{{ gift }}" data-price="{{ p.price }}" data-new="{% if tg contains 'new' %}1{% else %}0{% endif %}" data-order="{{ idx }}" data-avail="{% if p.available %}1{% else %}0{% endif %}">
+  <div class="wf-media">
+    {%- if p.featured_image -%}
+      <img
+        src="{{ p.featured_image | image_url: width: 600 }}"
+        srcset="{{ p.featured_image | image_url: width: 400 }} 400w, {{ p.featured_image | image_url: width: 600 }} 600w, {{ p.featured_image | image_url: width: 900 }} 900w"
+        sizes="(min-width: 990px) 300px, 45vw"
+        width="500" height="625"
+        alt="{{ p.featured_image.alt | default: p.title | escape }}"
+        loading="lazy"
+      >
+    {%- endif -%}
+    {%- if badge != '' -%}<span class="{{ bcls }}">{{ badge }}</span>{%- endif -%}
+    <button type="button" class="wf-heart" aria-label="Save {{ p.title | escape }}" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.4A3.9 3.9 0 0 1 12 7.4a3.9 3.9 0 0 1 7 3.2C19 15.6 12 20 12 20Z"/></svg>
+    </button>
+  </div>
+  <div class="wf-body">
+    <h3 class="wf-title">{{ p.title }}</h3>
+    <div class="wf-cat">{{ catline }}</div>
+    <p class="wf-detail">{{ detail }}</p>
+    <div class="wf-prices">
+      <span class="wf-price" data-money="{{ p.price }}"></span>
+      {%- if p.compare_at_price > p.price -%}<s class="wf-was" data-money="{{ p.compare_at_price }}"></s>{%- endif -%}
+    </div>
+    <div class="wf-offerline">{%- if tg contains 'buy2' -%}Buy 2, save 15%{%- elsif tg contains 'pair' -%}<span data-pair data-money="{{ p.price }}"></span>{%- endif -%}</div>
+    <button type="button" class="wf-add" aria-label="Add {{ p.title | escape }} to cart">{{ cta | default: 'Add to cart' }}</button>
+  </div>
+</div>

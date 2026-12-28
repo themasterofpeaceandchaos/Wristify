@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "wristify_landing": {
+      "type": "wristify-landing",
+      "settings": {}
+    }
+  },
+  "order": [
+    "wristify_landing"
+  ]
+}

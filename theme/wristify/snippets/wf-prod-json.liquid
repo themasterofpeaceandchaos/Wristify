@@ -1,0 +1,8 @@
+{%- comment -%} Wristify: one product as JSON for the demo cart. Param: p {%- endcomment -%}
+{%- assign tg = p.tags -%}
+{%- assign cat = 'solo' -%}
+{%- if tg contains 'couples' -%}{%- assign cat = 'couples' -%}{%- elsif tg contains 'friends' -%}{%- assign cat = 'friends' -%}{%- endif -%}
+{%- assign catline = 'Solo' -%}
+{%- if cat == 'couples' -%}{%- assign catline = 'Couples' -%}{%- elsif cat == 'friends' -%}{%- assign catline = 'Friends' -%}{%- endif -%}
+{%- if tg contains 'boys' -%}{%- assign catline = catline | append: ' · Boys' -%}{%- elsif tg contains 'girls' -%}{%- assign catline = catline | append: ' · Girls' -%}{%- endif -%}
+{"id": {{ p.id }}, "title": {{ p.title | json }}, "price": {{ p.price }}, "compare": {{ p.compare_at_price | default: 0 }}, "cat": {{ cat | json }}, "meta": {{ catline | json }}, "img": {% if p.featured_image %}"{{ p.featured_image | image_url: width: 160 }}"{% else %}""{% endif %}}
