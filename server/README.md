@@ -7,7 +7,7 @@ Small PHP + SQLite API for the GitHub Pages storefront, hosted on the existing V
 | App files | `api.php`, `seed.json` → `/var/www/html/wristify/` on the VPS |
 | SQLite database | `/var/www/wristify-data/wristify.db` (owned by `www-data`) |
 | Uploaded product images | `/var/www/html/wristify/media/` |
-| Public HTTPS URL | serveo ssh tunnel (systemd unit `wristify-tunnel`), URL in `/var/log/wristify-tunnel.log` |
+| Public HTTPS URL | `https://87-106-179-44.sslip.io:8443/wristify/` — Apache SSL vhost on port 8443, Let's Encrypt cert via acme.sh (cron auto-renew) |
 | API base used by the site + admin | `assets/api.js` → `window.WF_API_BASE` |
 | Admin dashboard | `admin/index.html` (served from GitHub Pages at `/Wristify/admin/`) |
 
@@ -27,5 +27,6 @@ Small PHP + SQLite API for the GitHub Pages storefront, hosted on the existing V
 ## Deploy / notes
 
 - First run seeds products + settings from `seed.json` and the admin password from `seed.json.admin_password` (hashed into `settings.admin_password_hash`).
-- If the serveo tunnel restarts its subdomain changes: read the new URL from `/var/log/wristify-tunnel.log` and update the single line in `assets/api.js` (site and admin both load it).
-- `systemctl status wristify-tunnel` / `sudo journalctl -u wristify-tunnel` on the VPS.
+- The API is served over HTTPS directly by Apache on port 8443 (`/etc/apache2/sites-available/wristify-ssl.conf`, certs in `/etc/ssl/wristify/`). The hostname `87-106-179-44.sslip.io` is just the server IP in a hostname, so the URL is fixed forever.
+- Cert renewal: acme.sh cron (`~/.acme.sh/acme.sh --cron`), webroot `/var/www/html`. `--install-cert` reloadcmd copies the new cert + reloads Apache.
+- (Old serveo ssh tunnel systemd unit `wristify-tunnel` is disabled and no longer used.)
