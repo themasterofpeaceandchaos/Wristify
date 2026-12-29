@@ -7,7 +7,7 @@ images/<handle>.jpg into the repo root, plus .nojekyll.
 import os, shutil, html, json
 
 ROOT = '/home/scatiux/Projs/Wristify'
-API_BASE = 'https://5fd6525065e76cbb-87-106-179-44.serveousercontent.com/wristify/'
+API_BASE = 'https://87-106-179-44.sslip.io:8443/wristify/'
 THEME = ROOT + '/theme/wristify'
 IMGS = ROOT + '/products/img'
 
